@@ -68,7 +68,7 @@ input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--m
 <div id="passwordScreen">
  <div class="pw-box">
   <span class="lock-icon">🔐</span>
-  <h2>Tarun Kumar Chouhan</h2>
+  <h2>Tarun Chouhan</h2>
   <div class="password-dots-display" id="passwordDotsDisplay"><span class="dot" id="passwordDot1"></span><span class="dot" id="passwordDot2"></span><span class="dot" id="passwordDot3"></span><span class="dot" id="passwordDot4"></span></div>
   <div class="pw-input-wrap" id="desktopInputWrap"><input autocomplete="off" id="passwordInput" inputmode="numeric" maxlength="4" placeholder="" type="password"><button class="keypad-toggle" id="keypadToggle" onclick="toggleDesktopKeypad()" type="button">KEYPAD</button></div>
   <div class="dial-pad" id="dialPad"><div class="dial-grid">
@@ -836,10 +836,18 @@ function render(){drawStats();drawMap();drawCrumb();drawView()}
 render();
 
 // ===== ताला (पासवर्ड) =====
-// पासवर्ड = अभी का समय (घंटा+मिनट), जैसे 10:23 पर 1023। फ़ोन के अपने समय से।
+// दो पासवर्ड (समय 12 घंटे वाला):
+// 1) असली समय: घंटा+मिनट, जैसे 11:58 पर 1158 -> खुला रहेगा, जब तक खुद LOCK न करें
+// 2) +3 वाला: घंटे में 3 और मिनट में 3 जोड़कर, बिना घुमाए। 11:58 पर 14 और 61 -> 1461,
+//    11:59 पर 1462। इससे खोलने पर सिर्फ़ 1 मिनट खुलेगा, फिर अपने-आप ताला
 const two=n=>String(n).padStart(2,"0");
-function okCodes(){const d=new Date(),p=new Date(d.getTime()-60000),h12=d.getHours()%12||12;
- return[two(d.getHours())+two(d.getMinutes()),two(p.getHours())+two(p.getMinutes()),two(h12)+two(d.getMinutes())]}
+function code(d,add){const h=d.getHours()%12||12;return two(h+add)+two(d.getMinutes()+add)}
+const minus1=d=>new Date(d.getTime()-60000);
+// मिनट बदलने के पहले 10 सेकंड में पिछले मिनट का पासवर्ड भी चलता है (टाइप करते समय मिनट बदल जाए तो)
+function realCodes(d=new Date()){return[code(d,0),...(d.getSeconds()<10?[code(minus1(d),0)]:[])]}
+function plusCodes(d=new Date()){return[code(d,3),...(d.getSeconds()<10?[code(minus1(d),3)]:[])]}
+function modeOf(p,d=new Date()){return realCodes(d).includes(p)?"real":plusCodes(d).includes(p)?"plus":""}
+let expiry=0;
 let pw="";
 function paintDots(){for(let i=1;i<=4;i++)$("passwordDot"+i).classList.toggle("filled",i<=pw.length)}
 function pwChanged(){$("passwordInput").value=pw;paintDots();if(pw.length===4)setTimeout(checkPw,120)}
@@ -848,11 +856,16 @@ function dialBackspace(){pw=pw.slice(0,-1);$("pwError").style.display="none";pwC
 function dialClear(){pw="";$("pwError").style.display="none";pwChanged()}
 function toggleDesktopKeypad(){$("dialPad").classList.toggle("visible")}
 function checkPw(){
- if(okCodes().includes(pw)){$("pwDots").classList.add("visible");setTimeout(unlock,450)}
+ const m=modeOf(pw);
+ if(m){$("pwDots").classList.add("visible");setTimeout(()=>unlock(m),450)}
  else{$("pwError").style.display="block";pw="";$("passwordInput").value="";paintDots()}}
-function unlock(){$("passwordScreen").style.display="none";$("mainContent").style.display="block";$("pwDots").classList.remove("visible");pw="";$("passwordInput").value="";paintDots()}
-function lockSite(){setS({d:null,o:null,b:null,c:null});$("q").value="";$("res").innerHTML="";syncX();render();
+function unlock(m){$("passwordScreen").style.display="none";$("mainContent").style.display="block";$("pwDots").classList.remove("visible");pw="";$("passwordInput").value="";paintDots();
+ expiry=(m==="plus")?Date.now()+60000:0}
+function lockSite(){expiry=0;setS({d:null,o:null,b:null,c:null});$("q").value="";$("res").innerHTML="";syncX();render();
  $("mainContent").style.display="none";$("passwordScreen").style.display="flex";$("pwError").style.display="none";pw="";$("passwordInput").value="";paintDots();window.scrollTo(0,0)}
 $("passwordInput").addEventListener("input",e=>{$("pwError").style.display="none";pw=e.target.value.replace(/\D/g,"").slice(0,4);pwChanged()});
 try{$("passwordInput").focus()}catch(e){}
+function checkExpiry(){if(expiry&&Date.now()>=expiry)lockSite()}
+setInterval(checkExpiry,1000);
+document.addEventListener("visibilitychange",checkExpiry);
 </script></body></html>
