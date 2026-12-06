@@ -9,6 +9,7 @@
 *{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font-family:system-ui,"Noto Sans Devanagari",sans-serif;padding:12px}
 h1{font-size:18px;margin:0 0 8px}
 input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--mu);background:var(--card);color:var(--tx);font-size:15px}
+.qw{position:relative}.qw input{padding-right:42px}.qx{display:none;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:var(--mu);color:var(--card);font-size:15px;line-height:30px;padding:0;cursor:pointer}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
 .stats div{background:var(--card);border-radius:10px;padding:6px 2px;text-align:center;font-size:11px;color:var(--mu)}
 .stats b{display:block;font-size:20px;color:var(--tx)}
@@ -34,14 +35,61 @@ input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--m
 .btn.sv{flex:0 0 auto;background:var(--ac)}.btn.off{opacity:.4;pointer-events:none}
 .grp{font-size:12px;color:var(--mu);margin:8px 0 2px}
 .hint{color:var(--mu);font-size:13px;margin-top:10px}
+
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Sora:wght@300;400;500;600;700&display=swap");
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.hdr h1{margin:0}
+.topbar-lock{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#ef4444;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px;white-space:nowrap}
+.topbar-lock:hover{background:#ef4444;color:#fff}
+#passwordScreen{position:fixed;inset:0;background:#0d0d0d;display:flex;justify-content:center;align-items:center;z-index:9999;font-family:'Sora',system-ui,sans-serif;color:#f3f4f6;background-image:radial-gradient(ellipse at 20% 50%,rgba(240,165,0,.07) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(224,92,0,.05) 0%,transparent 50%)}
+.pw-box{background:#161616;border:1px solid #2a2a2a;border-radius:16px;padding:40px 36px;width:340px;text-align:center;box-shadow:0 0 60px rgba(240,165,0,.08),0 20px 40px rgba(0,0,0,.5)}
+.pw-box .lock-icon{font-size:40px;margin-bottom:16px;display:block}
+.pw-box h2{font-size:16px;color:#f0a500;margin:0 0 24px;letter-spacing:1px;text-transform:uppercase;line-height:1.4;font-weight:600}
+.pw-input-wrap{position:relative;width:100%}
+.pw-box input{width:100%;padding:12px 16px;padding-right:90px;background:#1e1e1e;border:1px solid #2a2a2a;border-radius:8px;color:#f3f4f6;font-size:22px;font-family:'JetBrains Mono',monospace;text-align:center;letter-spacing:8px;outline:none;transition:border-color .2s}
+.pw-box input:focus{border-color:#f0a500}
+.keypad-toggle{position:absolute;right:5px;top:5px;bottom:5px;border:1px solid rgba(240,165,0,.25);background:rgba(240,165,0,.08);color:#f0a500;border-radius:6px;padding:0 10px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;transition:all .2s}
+.keypad-toggle:hover{background:#f0a500;color:#000}
+.password-dots-display{display:flex;justify-content:center;align-items:center;gap:13px;margin:2px 0 18px;min-height:18px}
+.password-dots-display .dot{width:11px;height:11px;border-radius:50%;background:#303030;border:1px solid #555;transition:all .15s ease}
+.password-dots-display .dot.filled{background:#f0a500;border-color:#f0a500;box-shadow:0 0 10px rgba(240,165,0,.55)}
+.dial-pad{display:none;width:100%;margin-top:14px}.dial-pad.visible{display:block}
+.dial-grid{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dial-key{height:54px;border:1px solid #303030;background:#202020;color:#f3f4f6;border-radius:10px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:600;transition:transform .04s ease,background .04s ease,border-color .04s ease;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation;width:auto;padding:0}
+.dial-key:hover{background:#292929;border-color:rgba(240,165,0,.4)}
+.dial-key:active{transform:scale(.95);background:rgba(240,165,0,.18);border-color:#f0a500}
+.dial-key.zero{grid-column:2}.dial-key.backspace{grid-column:3;font-size:17px;color:#ff9f9f}.dial-key.clear{grid-column:1;font-size:11px;color:#9ca3af}
+.pw-error{margin-top:12px;font-size:12px;color:#ef4444;font-family:'JetBrains Mono',monospace;display:none}
+.pw-loading-dots{display:none;justify-content:center;gap:6px;margin-top:18px}.pw-loading-dots.visible{display:flex}
+.pw-loading-dots span{width:7px;height:7px;background:#f0a500;border-radius:50%;opacity:.3;animation:dotPulse 1.2s ease-in-out infinite}
+.pw-loading-dots span:nth-child(2){animation-delay:.2s}.pw-loading-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dotPulse{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:scale(1.1)}}
+@media(max-width:600px){.pw-box{width:calc(100% - 32px);max-width:340px;padding:32px 22px}.pw-box .lock-icon{font-size:38px;margin-bottom:14px}.pw-box h2{font-size:14px;margin-bottom:20px}.pw-input-wrap{display:none}.password-dots-display{margin-top:0;margin-bottom:18px;gap:15px}.password-dots-display .dot{width:12px;height:12px}.dial-pad{display:block;margin-top:0}.dial-grid{gap:9px}.dial-key{height:52px;font-size:18px;border-radius:10px}.pw-error{margin-top:14px}}
 </style></head><body>
-<h1>🗺️ म.प्र. जॉइनिंग सिस्टम</h1>
-<input id="q" placeholder="खोजें: जिला, शाखा, नाम, मोबाइल (हिंदी / English)">
+<div id="passwordScreen">
+ <div class="pw-box">
+  <span class="lock-icon">🔐</span>
+  <h2>Tarun Kumar Chouhan</h2>
+  <div class="password-dots-display" id="passwordDotsDisplay"><span class="dot" id="passwordDot1"></span><span class="dot" id="passwordDot2"></span><span class="dot" id="passwordDot3"></span><span class="dot" id="passwordDot4"></span></div>
+  <div class="pw-input-wrap" id="desktopInputWrap"><input autocomplete="off" id="passwordInput" inputmode="numeric" maxlength="4" placeholder="" type="password"><button class="keypad-toggle" id="keypadToggle" onclick="toggleDesktopKeypad()" type="button">KEYPAD</button></div>
+  <div class="dial-pad" id="dialPad"><div class="dial-grid">
+   <button class="dial-key" onclick="dialPress('1')" type="button">1</button><button class="dial-key" onclick="dialPress('2')" type="button">2</button><button class="dial-key" onclick="dialPress('3')" type="button">3</button>
+   <button class="dial-key" onclick="dialPress('4')" type="button">4</button><button class="dial-key" onclick="dialPress('5')" type="button">5</button><button class="dial-key" onclick="dialPress('6')" type="button">6</button>
+   <button class="dial-key" onclick="dialPress('7')" type="button">7</button><button class="dial-key" onclick="dialPress('8')" type="button">8</button><button class="dial-key" onclick="dialPress('9')" type="button">9</button>
+   <button class="dial-key clear" onclick="dialClear()" type="button">CLEAR</button><button class="dial-key zero" onclick="dialPress('0')" type="button">0</button><button class="dial-key backspace" onclick="dialBackspace()" type="button">&#9003;</button>
+  </div></div>
+  <div class="pw-error" id="pwError">&#10005; Wrong Password. Try again.</div>
+  <div class="pw-loading-dots" id="pwDots"><span></span><span></span><span></span></div>
+ </div>
+</div>
+<div id="mainContent" style="display:none">
+<div class="hdr"><h1>🗺️ म.प्र. जॉइनिंग सिस्टम</h1><button class="topbar-lock" onclick="lockSite()" title="Lock" type="button">LOCK 🔒</button></div>
+<div class="qw"><input id="q" placeholder="खोजें: जिला, शाखा, नाम, मोबाइल, चेस्ट नं. (हिंदी / English)"><button class="qx" id="qx" type="button" aria-label="साफ़ करें">✕</button></div>
 <div id="res"></div>
 <div class="stats" id="st"></div>
 <div class="mapw"><div class="map" id="map"></div></div>
 <div class="crumb" id="crumb"></div>
 <div id="view"></div>
+</div>
 <script>
 const nz=s=>s.normalize("NFC"),$=id=>document.getElementById(id);
 const T=[["मुरैना",4,0,"Morena"],["भिंड",5,0,"Bhind"],["श्योपुर",3,1,"Sheopur"],["ग्वालियर",4,1,"Gwalior"],["दतिया",5,1,"Datia"],["शिवपुरी",4,2,"Shivpuri"],["निवाड़ी",6,2,"Niwari"],["रीवा",10,2,"Rewa"],["मऊगंज",11,2,"Mauganj"],["नीमच",1,3,"Neemuch"],["गुना",4,3,"Guna"],["अशोकनगर",5,3,"Ashoknagar"],["टीकमगढ़",6,3,"Tikamgarh"],["छतरपुर",7,3,"Chhatarpur"],["पन्ना",8,3,"Panna"],["सतना",9,3,"Satna"],["सीधी",10,3,"Sidhi"],["सिंगरौली",11,3,"Singrauli"],["मंदसौर",1,4,"Mandsaur"],["आगर मालवा",2,4,"Agar Malwa"],["राजगढ़",3,4,"Rajgarh"],["विदिशा",4,4,"Vidisha"],["सागर",5,4,"Sagar"],["दमोह",6,4,"Damoh"],["कटनी",7,4,"Katni"],["मैहर",8,4,"Maihar"],["उमरिया",9,4,"Umaria"],["शहडोल",10,4,"Shahdol"],["अनूपपुर",11,4,"Anuppur"],["रतलाम",1,5,"Ratlam"],["उज्जैन",2,5,"Ujjain"],["शाजापुर",3,5,"Shajapur"],["भोपाल",4,5,"Bhopal"],["रायसेन",5,5,"Raisen"],["नरसिंहपुर",6,5,"Narsinghpur"],["जबलपुर",7,5,"Jabalpur"],["मंडला",8,5,"Mandla"],["डिंडोरी",9,5,"Dindori"],["झाबुआ",0,6,"Jhabua"],["धार",1,6,"Dhar"],["इंदौर",2,6,"Indore"],["देवास",3,6,"Dewas"],["सीहोर",4,6,"Sehore"],["नर्मदापुरम",5,6,"Narmadapuram"],["छिंदवाड़ा",6,6,"Chhindwara"],["सिवनी",7,6,"Seoni"],["बालाघाट",8,6,"Balaghat"],["अलीराजपुर",0,7,"Alirajpur"],["बड़वानी",1,7,"Barwani"],["खरगौन",2,7,"Khargone"],["खंडवा",3,7,"Khandwa"],["हरदा",4,7,"Harda"],["बैतूल",5,7,"Betul"],["पांढुर्णा",6,7,"Pandhurna"],["बुरहानपुर",3,8,"Burhanpur"]].map(t=>[nz(t[0]),t[1],t[2],t[3]]);
@@ -712,11 +760,20 @@ const sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const isSt=c=>{const v=g("s"+c.i);return v?v==="1":c.t==="T"},home=c=>g("h"+c.i)||H0[c.n]||c.h||"",mob=c=>g("m"+c.i)||c.m,eng=c=>c.e||EN0[c.n]||"";
 const acts=[];const R=f=>`acts[${acts.push(f)-1}]()`;
 const S={d:null,o:null,b:null,c:null,ed:false};
-function go(d,o=null,b=null,c=null){S.ed=false;S.d=d;S.o=o;S.b=b;S.c=c;$("q").value="";render()}
+let hp=true;const STK=[];
+const snap=()=>({d:S.d,o:S.o,b:S.b,c:S.c});
+function setS(x){S.ed=false;S.d=x.d;S.o=x.o;S.b=x.b;S.c=x.c}
+function go(d,o=null,b=null,c=null){const cur=snap();if(cur.d===d&&cur.o===o&&cur.b===b&&cur.c===c&&!S.ed){$("q").value="";$("res").innerHTML="";syncX();return}
+ STK.push(cur);setS({d,o,b,c});$("q").value="";$("res").innerHTML="";syncX();
+ try{history.pushState({d,o,b,c},"")}catch(e){hp=false}
+ render()}
+function back(){if(hp&&history.state){history.back();return}if(STK.length){setS(STK.pop());render()}}
+window.addEventListener("popstate",e=>{const x=e.state||{d:null,o:null,b:null,c:null};STK.pop();setS(x);$("q").value="";$("res").innerHTML="";syncX();render()});
+try{history.replaceState({d:null,o:null,b:null,c:null},"")}catch(e){hp=false}
 function drawStats(){const L=S.d?C.filter(c=>c.d==S.d):C,st=L.filter(isSt).length;
  $("st").innerHTML=`<div class="sc">📊 ${S.d||"पूरा म.प्र."}</div><div><b>${L.length}</b>कुल अभ्यर्थी</div><div><b>${L.filter(c=>c.t=="A").length}</b>सउनि</div><div><b>${st}</b>स्टेनो</div>`}
 function drawMap(){$("map").innerHTML=T.map(([n,c,r])=>{const k=C.filter(x=>x.d==n).length;return`<div class="t ${S.d==n?"sel":""}" style="grid-column:${c+1};grid-row:${r+1}" onclick="${R(()=>go(n))}">${n}${k?`<i>${k}</i>`:""}</div>`}).join("")}
-function drawCrumb(){let h=`<a onclick="${R(()=>go(null))}">म.प्र.</a>`;
+function drawCrumb(){let h=S.d?`<a onclick="${R(()=>back())}">← पीछे</a> · `:"";h+=`<a onclick="${R(()=>go(null))}">म.प्र.</a>`;
  if(S.d)h+=` › <a onclick="${R(()=>go(S.d))}">${S.d}</a>`;
  if(S.o){const[a,e]=offL(S.o);h+=` › <a onclick="${R(()=>go(S.d,S.o))}">${lab(a,e)}</a>`}
  if(S.b){h+=` › <a onclick="${R(()=>go(S.d,S.o,S.b))}">${lab(S.b,en(S.b))}</a>`}
@@ -750,6 +807,13 @@ function detail(c){const m=mob(c),st=isSt(c),ok=/^\d{10}$/.test(m),h=home(c),[a,
 async function share(c){const t=`${c.n}${isSt(c)?" स्टेनोग्राफर":""}\n${postTxt(c)}\nगृह जिला: ${home(c)||"-"}\nमोबाइल: ${mob(c)}`;
  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}
  window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}
+// हिंदी नाम और अंग्रेज़ी वर्तनी को एक जैसे "ध्वनि-ढाँचे" में बदलकर मिलाना
+const RM={"क":"k","ख":"k","ग":"g","घ":"g","ङ":"n","च":"c","छ":"c","ज":"j","झ":"j","ञ":"n","ट":"t","ठ":"t","ड":"d","ढ":"d","ण":"n","त":"t","थ":"t","द":"d","ध":"d","न":"n","प":"p","फ":"p","ब":"b","भ":"b","म":"n","य":"y","र":"r","ल":"l","ळ":"l","व":"v","श":"s","ष":"s","स":"s","ऋ":"r","ृ":"r","ं":"n","ँ":"n"," ":" "};
+const rr=x=>x.replace(/(.)\1+/g,"$1");
+function skH(s){let o="";for(const ch of nz(s))if(RM[ch])o+=RM[ch];return rr(o)}
+function skL(t){t=t.toLowerCase().replace(/ngh/g,"n").replace(/chh|ch/g,"c").replace(/sh/g,"s").replace(/kh/g,"k").replace(/gh/g,"g").replace(/jh/g,"j").replace(/th/g,"t").replace(/dh/g,"d").replace(/bh/g,"b").replace(/ph/g,"p").replace(/x/g,"ks").replace(/w/g,"v").replace(/z/g,"j").replace(/q/g,"k").replace(/f/g,"p").replace(/m/g,"n").replace(/h/g,"").replace(/[aeiou]/g,"").replace(/[^a-z]/g,"");return rr(t)}
+function skq(t){let k=skL(t);if(k.length>1&&k.endsWith("y"))k=k.slice(0,-1);return k}
+const phon=(t,c)=>{const k=skq(t);if(!k)return false;if(c.sk===undefined)c.sk=skH(c.n).split(" ");return k.length>=3?c.sk.some(w=>w.startsWith(k)):c.sk.includes(k)};
 // खोज: जिला, कार्यालय/शाखा, नाम, मोबाइल; हिंदी और English दोनों
 const uh=u=>(u.d+" "+DE[u.d]+" "+u.o+" "+en(u.o)+" "+u.b+" "+en(u.b)+(u.o==PHQ?" phq पीएचक्यू पुलिस मुख्यालय":"")).toLowerCase();
 const ch=c=>(c.n+" "+eng(c)+" "+c.p+" "+uh(c)+" "+home(c)+" "+(DE[home(c)]||"")+" "+mob(c)).toLowerCase();
@@ -759,13 +823,36 @@ function search(){const q=nz($("q").value).toLowerCase().trim(),r=$("res");
  const tk=q.split(/\s+/),m=h=>tk.every(t=>h.includes(t));
  const ds=T.filter(t=>m((t[0]+" "+t[3]).toLowerCase())),U={};
  C.forEach(c=>{const k=c.d+"|"+c.o+"|"+c.b;U[k]=U[k]||{d:c.d,o:c.o,b:c.b,n:0};U[k].n++});
- const us=Object.values(U).filter(u=>m(uh(u))).slice(0,15),cs=C.filter(c=>m(ch(c)));
+ const us=Object.values(U).filter(u=>m(uh(u))).slice(0,15),cs=C.filter(c=>{const h=ch(c);return tk.every(t=>h.includes(t)||(/^[a-z]+$/.test(t)&&phon(t,c)))});
  let h="";
  if(ds.length)h+=`<div class="grp">जिले</div><div class="list">`+ds.map(t=>item(`<div>📍 ${t[0]} <span class="en">${t[3]}</span></div>`,()=>go(t[0]))).join("")+`</div>`;
  if(us.length)h+=`<div class="grp">कार्यालय / शाखा</div><div class="list">`+us.map(u=>{const[a,e]=offL(u.o),bb=u.b?` › ${lab(u.b,en(u.b))}`:"";return item(`<div>${u.d} › ${lab(a,e)}${bb}</div><span class="badge">${u.n}</span>`,()=>go(u.d,u.o,u.b||null))}).join("")+`</div>`;
  if(cs.length)h+=`<div class="grp">अभ्यर्थी (${cs.length})</div><div class="list">`+cs.slice(0,40).map(c=>item(`<div>${isSt(c)?"⭐ ":""}${c.n}<div class="en">${postTxt(c)}</div></div><span>›</span>`,()=>go(c.d,c.o,c.b||null,c.i),isSt(c)?"st":"")).join("")+`</div>`;
  r.innerHTML=h||`<div class="hint">कुछ नहीं मिला।</div>`}
-$("q").addEventListener("input",search);
+function syncX(){$("qx").style.display=$("q").value?"block":"none"}
+$("q").addEventListener("input",()=>{search();syncX()});
+$("qx").onclick=()=>{$("q").value="";search();syncX();$("q").focus()};
 function render(){drawStats();drawMap();drawCrumb();drawView()}
 render();
+
+// ===== ताला (पासवर्ड) =====
+// पासवर्ड = अभी का समय (घंटा+मिनट), जैसे 10:23 पर 1023। फ़ोन के अपने समय से।
+const two=n=>String(n).padStart(2,"0");
+function okCodes(){const d=new Date(),p=new Date(d.getTime()-60000),h12=d.getHours()%12||12;
+ return[two(d.getHours())+two(d.getMinutes()),two(p.getHours())+two(p.getMinutes()),two(h12)+two(d.getMinutes())]}
+let pw="";
+function paintDots(){for(let i=1;i<=4;i++)$("passwordDot"+i).classList.toggle("filled",i<=pw.length)}
+function pwChanged(){$("passwordInput").value=pw;paintDots();if(pw.length===4)setTimeout(checkPw,120)}
+function dialPress(d){if(pw.length>=4)return;$("pwError").style.display="none";pw+=d;pwChanged()}
+function dialBackspace(){pw=pw.slice(0,-1);$("pwError").style.display="none";pwChanged()}
+function dialClear(){pw="";$("pwError").style.display="none";pwChanged()}
+function toggleDesktopKeypad(){$("dialPad").classList.toggle("visible")}
+function checkPw(){
+ if(okCodes().includes(pw)){$("pwDots").classList.add("visible");setTimeout(unlock,450)}
+ else{$("pwError").style.display="block";pw="";$("passwordInput").value="";paintDots()}}
+function unlock(){$("passwordScreen").style.display="none";$("mainContent").style.display="block";$("pwDots").classList.remove("visible");pw="";$("passwordInput").value="";paintDots()}
+function lockSite(){setS({d:null,o:null,b:null,c:null});$("q").value="";$("res").innerHTML="";syncX();render();
+ $("mainContent").style.display="none";$("passwordScreen").style.display="flex";$("pwError").style.display="none";pw="";$("passwordInput").value="";paintDots();window.scrollTo(0,0)}
+$("passwordInput").addEventListener("input",e=>{$("pwError").style.display="none";pw=e.target.value.replace(/\D/g,"").slice(0,4);pwChanged()});
+try{$("passwordInput").focus()}catch(e){}
 </script></body></html>
